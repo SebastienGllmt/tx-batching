@@ -45,7 +45,6 @@ if (!isDry) {
  */
 const KOIOS_URL = Deno.env.get("KOIOS_URL")!;
 const koios = new Koios(KOIOS_URL);
-// console.log(await koios.getProtocolParameters())
 
 function getFirstAddress() {
     /**
@@ -126,6 +125,8 @@ const targets = loadPending();
 
 console.log(`Loaded ${targets.length} new targets`);
 
+// network parameters for the config come from the Cardano genesis config
+// you can get the current configs from Koios: console.log(await koios.getProtocolParameters())
 const coins_per_utxo_byte = 4310n;
 const configBuilder = CML.TransactionBuilderConfigBuilder.new()
     .fee_algo(CML.LinearFee.new(BigInt(44), BigInt(155381), BigInt(15)))
@@ -138,7 +139,7 @@ const configBuilder = CML.TransactionBuilderConfigBuilder.new()
         CML.Rational.new(BigInt(577), BigInt(10_000)),
         CML.Rational.new(BigInt(721), BigInt(10_000_000)),
     ))
-    .cost_models(CML.CostModels.from_json("{}"))
+    .cost_models(CML.CostModels.from_json("{}")) // ignore cost model since we're not using smart contracts anyway
     .collateral_percentage(150)
     .max_collateral_inputs(3);
 const config = configBuilder.build();
